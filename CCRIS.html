@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CCRIS Credit Report (HTML) - John Doe</title>
+
+  <style>
+    :root{
+      --ink:#111;
+      --muted:#555;
+      --grid:#1a1a1a;
+      --thin:#3a3a3a;
+      --bg:#fff;
+      --head:#f2f2f2;
+    }
+
+    html,body{ background:var(--bg); color:var(--ink); font-family: Arial, Helvetica, sans-serif; }
+    body{ margin:18px; }
+
+    @media print{
+      .no-print{ display:none !important; }
+      body{ margin:0; }
+      .page{ border:none !important; box-shadow:none !important; }
+    }
+
+    .toolbar{
+      max-width: 1200px;
+      margin: 0 auto 10px auto;
+      display:flex;
+      justify-content:flex-end;
+      gap:8px;
+    }
+    .btn{
+      border:1px solid #999;
+      background:#fff;
+      padding:6px 10px;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:12px;
+    }
+
+    .page{
+      max-width: 1200px;
+      margin: 0 auto;
+      border: 4px solid var(--grid);
+      padding: 12px 12px 16px 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    }
+
+    /* Header */
+    .hdr{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 12px;
+    }
+    .hdr-left{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 520px;
+    }
+    .seal{
+      width:68px;height:68px;
+      border:2px solid #0b3a82;
+      border-radius:6px;
+      display:flex;align-items:center;justify-content:center;
+      color:#0b3a82;font-weight:900;font-size:12px;
+    }
+    .bnm{
+      line-height:1.1;
+    }
+    .bnm .rahsia{
+      font-weight:900;
+      font-size:12px;
+      margin-bottom:6px;
+    }
+    .bnm .name{
+      font-weight:900;
+      font-size:22px;
+      letter-spacing:.4px;
+      color:#0b3a82;
+    }
+    .bnm .sub{
+      font-size:11px;
+      font-weight:700;
+      color:#0b3a82;
+      margin-top:2px;
+    }
+
+    .hdr-right{
+      min-width: 310px;
+      border:1px solid var(--grid);
+      background: var(--head);
+      padding:8px 10px;
+      font-size:12px;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 120px 1fr;
+      gap: 2px 10px;
+      line-height:1.25;
+    }
+    .kv .k{ color:#222; font-weight:700; }
+    .kv .v{ color:#111; }
+
+    .hr{
+      border-top: 2px solid var(--grid);
+      margin: 10px 0 8px 0;
+    }
+
+    /* Generic table */
+    table{ width:100%; border-collapse:collapse; }
+    th,td{
+      border:1px solid var(--grid);
+      padding:4px 6px;
+      font-size:11px;
+      vertical-align:top;
+      word-break:break-word;
+    }
+    th{ background:#fff; font-weight:900; }
+    .label{
+      font-weight:900;
+      background:#fff;
+    }
+    .muted{ color:var(--muted); }
+    .center{ text-align:center; }
+    .right{ text-align:right; }
+    .nowrap{ white-space:nowrap; }
+
+    .section-title{
+      border:1px solid var(--grid);
+      border-bottom:none;
+      padding:6px 8px;
+      font-weight:900;
+      font-size:12px;
+      background:#fff;
+    }
+
+    /* CCRIS big grid */
+    .gridwrap{
+      border:1px solid var(--grid);
+      padding:0;
+      overflow-x:auto;
+      background:#fff;
+    }
+    .ccris{
+      min-width: 1650px; /* force horizontal scroll like real CCRIS */
+      table-layout: fixed;
+    }
+    .ccris th, .ccris td{
+      border:1px solid var(--grid);
+      padding:3px 4px;
+      font-size:10px;
+    }
+    .ccris thead th{
+      background:#fff;
+      font-weight:900;
+      text-align:center;
+      vertical-align:bottom;
+    }
+    .ccris .letter{
+      font-weight:900;
+      font-size:10px;
+      height:18px;
+      vertical-align:middle;
+    }
+    .ccris .subhdr{
+      font-size:10px;
+      font-weight:900;
+    }
+    .ccris .group{
+      background:#fff;
+      font-weight:900;
+      text-align:left;
+    }
+    .ccris .totals{
+      font-weight:900;
+      background:#f7f7f7;
+    }
+
+    /* Notes */
+    .notes{
+      border:1px solid var(--grid);
+      padding:8px 10px;
+      font-size:11px;
+      margin-top:8px;
+    }
+    .notes .title{
+      font-weight:900;
+      margin-bottom:6px;
+    }
+    .legend{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .smallprint{
+      margin-top:10px;
+      font-size:10px;
+      text-align:center;
+      line-height:1.35;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toolbar no-print">
+    <button class="btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <div class="page">
+    <!-- HEADER -->
+    <div class="hdr">
+      <div class="hdr-left">
+        <div class="bnm">
+          <div class="rahsia">RAHSIA</div>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div class="seal">BNM</div>
+            <div>
+              <div class="name">BANK NEGARA MALAYSIA</div>
+              <div class="sub">CENTRAL BANK OF MALAYSIA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hdr-right">
+        <div class="kv">
+          <div class="k">ID Pengguna</div><div class="v">LOS_UAT_01</div>
+          <div class="k">ID Laporan</div><div class="v">PUBLICREQ</div>
+          <div class="k">Tarikh</div><div class="v">14/11/2025</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <!-- BORROWER SUMMARY -->
+    <table>
+      <colgroup>
+        <col style="width:26%">
+        <col style="width:16%">
+        <col style="width:20%">
+        <col style="width:16%">
+        <col style="width:10%">
+        <col style="width:12%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="label">Borrower Name</th>
+          <th class="label">ID Number 1</th>
+          <th class="label">ID Number 2</th>
+          <th class="label">Date of Birth/Registration</th>
+          <th class="label">Nationality</th>
+          <th class="label">Warning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>JOHN DOE BIN ABDULLAH</td>
+          <td>900101-14-5678</td>
+          <td>Passport: A12345678</td>
+          <td class="nowrap">01/01/1990</td>
+          <td class="center">MY</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="height:10px"></div>
+
+    <!-- CCRIS GRID -->
+    <div class="section-title">Maklumat Kredit</div>
+    <div class="gridwrap">
+      <table class="ccris">
+        <colgroup>
+          <col style="width:34px"><!-- No -->
+          <col style="width:84px"><!-- Approval Date/R&R -->
+          <col style="width:84px"><!-- Status -->
+          <col style="width:72px"><!-- Capacity -->
+          <col style="width:80px"><!-- Lender -->
+          <col style="width:60px"><!-- Branch -->
+          <col style="width:90px"><!-- Facility -->
+          <col style="width:105px"><!-- Account/App No -->
+          <col style="width:92px"><!-- Total Outstanding -->
+          <col style="width:92px"><!-- Date Balanced Updated -->
+          <col style="width:90px"><!-- Limit/Instalment -->
+          <col style="width:78px"><!-- Collateral -->
+          <col style="width:92px"><!-- Principal Term -->
+          <col span="12" style="width:28px">
+          <col style="width:70px"><!-- Legal status -->
+          <col style="width:88px"><!-- Date Status Updated -->
+        </colgroup>
+
+        <thead>
+          <tr>
+            <th class="letter">A</th><th class="letter">B</th><th class="letter">C</th><th class="letter">D</th><th class="letter">E</th><th class="letter">F</th><th class="letter">G</th>
+            <th class="letter">H</th><th class="letter">I</th><th class="letter">J</th><th class="letter">K</th><th class="letter">L</th><th class="letter">M</th>
+            <th class="letter" colspan="12">N</th>
+            <th class="letter">O</th><th class="letter">P</th>
+          </tr>
+
+          <tr>
+            <th class="subhdr">No</th>
+            <th class="subhdr">Approval Date / R&amp;R</th>
+            <th class="subhdr">Status</th>
+            <th class="subhdr">Capacity</th>
+            <th class="subhdr">Lender</th>
+            <th class="subhdr">Branch</th>
+            <th class="subhdr">Facility</th>
+            <th class="subhdr">Account / Application Number</th>
+            <th class="subhdr">Total Outstanding Balance (RM)</th>
+            <th class="subhdr">Date Balanced Updated</th>
+            <th class="subhdr">Limit / Instalment Amount (RM)</th>
+            <th class="subhdr">Collateral Type</th>
+            <th class="subhdr">Principal Repayment Term</th>
+            <th class="subhdr" colspan="12">Installment in Arrears for Last 12 Months</th>
+            <th class="subhdr">Legal status</th>
+            <th class="subhdr">Date Status Updated</th>
+          </tr>
+
+          <tr>
+            <th colspan="13"></th>
+            <th class="subhdr" colspan="12">
+              <div style="display:flex;justify-content:space-between;gap:6px;">
+                <span>2025</span><span class="muted">→</span><span>2024</span>
+              </div>
+            </th>
+            <th colspan="2"></th>
+          </tr>
+          <tr>
+            <th colspan="13"></th>
+            <th class="subhdr">Nov</th><th class="subhdr">Oct</th><th class="subhdr">Sep</th><th class="subhdr">Aug</th><th class="subhdr">Jul</th><th class="subhdr">Jun</th>
+            <th class="subhdr">May</th><th class="subhdr">Apr</th><th class="subhdr">Mar</th><th class="subhdr">Feb</th><th class="subhdr">Jan</th><th class="subhdr">Dec</th>
+            <th colspan="2"></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td class="group" colspan="27">Outstanding Credit</td>
+          </tr>
+
+          <!-- 1) Credit Card -->
+          <tr>
+            <td class="center">1</td>
+            <td class="nowrap">07/07/2018</td>
+            <td>Outstanding</td>
+            <td>Own</td>
+            <td>MAYBANK</td>
+            <td class="center">11003</td>
+            <td>Credit Card</td>
+            <td class="nowrap">4567-8912-3456-7890</td>
+            <td class="right">3,250.00</td>
+            <td class="nowrap center">31/10/2025</td>
+            <td class="right">8,000.00</td>
+            <td class="center">00</td>
+            <td class="center">Monthly</td>
+
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">1</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+
+            <td>—</td>
+            <td class="nowrap center">31/10/2025</td>
+          </tr>
+
+          <!-- 2) Hire Purchase -->
+          <tr>
+            <td class="center">2</td>
+            <td class="nowrap">12/03/2021</td>
+            <td>Outstanding</td>
+            <td>Own</td>
+            <td>CIMB</td>
+            <td class="center">22010</td>
+            <td>Hire Purchase</td>
+            <td class="nowrap">HP-77881234</td>
+            <td class="right">28,900.00</td>
+            <td class="nowrap center">31/10/2025</td>
+            <td class="right">720.00</td>
+            <td class="center">30</td>
+            <td class="center">Monthly</td>
+
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+
+            <td>—</td>
+            <td class="nowrap center">31/10/2025</td>
+          </tr>
+
+          <!-- 3) Housing Loan -->
+          <tr>
+            <td class="center">3</td>
+            <td class="nowrap">19/09/2020</td>
+            <td>Outstanding</td>
+            <td>Own</td>
+            <td>PUBLIC BANK</td>
+            <td class="center">14003</td>
+            <td>Housing Loan</td>
+            <td class="nowrap">HL-99001234</td>
+            <td class="right">355,400.00</td>
+            <td class="nowrap center">31/10/2025</td>
+            <td class="right">1,980.00</td>
+            <td class="center">10</td>
+            <td class="center">Monthly</td>
+
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+
+            <td>—</td>
+            <td class="nowrap center">31/10/2025</td>
+          </tr>
+
+          <tr class="totals">
+            <td colspan="8" class="right">Total Credit</td>
+            <td class="right">387,550.00</td>
+            <td class="center"></td>
+            <td class="right">9,?00.00</td>
+            <td colspan="16"></td>
+          </tr>
+
+          <tr>
+            <td class="group" colspan="27">Special Attention Account</td>
+          </tr>
+
+          <tr>
+            <td class="center">4</td>
+            <td class="nowrap">18/10/2019</td>
+            <td>Special Attention</td>
+            <td>Own</td>
+            <td>RHB BANK</td>
+            <td class="center">21020</td>
+            <td>Credit Card</td>
+            <td class="nowrap">RHB-CC-55112233</td>
+            <td class="right">5,800.00</td>
+            <td class="nowrap center">31/10/2025</td>
+            <td class="right">10,000.00</td>
+            <td class="center">00</td>
+            <td class="center">Monthly</td>
+
+            <td class="center">2</td>
+            <td class="center">1</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+            <td class="center">0</td>
+
+            <td>Reminder / Demand</td>
+            <td class="nowrap center">15/10/2025</td>
+          </tr>
+
+          <tr>
+            <td class="group" colspan="27">Application For Credit</td>
+          </tr>
+
+          <tr>
+            <td class="center">5</td>
+            <td class="nowrap">13/11/2025</td>
+            <td>Pending</td>
+            <td>Own</td>
+            <td>HONG LEONG BANK</td>
+            <td class="center">12040</td>
+            <td>Personal Loan</td>
+            <td class="nowrap">APP-PL-20251113-0007</td>
+            <td class="right">—</td>
+            <td class="nowrap center">13/11/2025</td>
+            <td class="right">40,000.00</td>
+            <td class="center">00</td>
+            <td class="center">Monthly</td>
+
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+            <td class="center">—</td>
+
+            <td>—</td>
+            <td class="nowrap center">13/11/2025</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- NOTES -->
+    <div class="notes">
+      <div class="title">Notes</div>
+      <div class="legend">
+        <div>
+          <div style="font-weight:900;margin-bottom:4px;">Branch Name</div>
+          <div><b>11003</b> : Maybank – Jalan Tun Razak</div>
+          <div><b>22010</b> : CIMB – Mid Valley</div>
+          <div><b>14003</b> : Public Bank – Bangsar</div>
+          <div><b>21020</b> : RHB – Jalan Dang Wangi</div>
+          <div><b>12040</b> : Hong Leong Bank – KLCC</div>
+          <div class="muted" style="margin-top:6px;">(Example branch mappings for demo only)</div>
+        </div>
+
+        <div>
+          <div style="font-weight:900;margin-bottom:4px;">Collateral Type</div>
+          <div><b>00</b> : Clean</div>
+          <div><b>10</b> : Property</div>
+          <div><b>20</b> : Fixed Deposit / Cash</div>
+          <div><b>30</b> : Motor Vehicle</div>
+          <div><b>40</b> : Shares / Unit Trust</div>
+          <div><b>99</b> : Others</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="smallprint">
+      THE INFORMATION CONTAINED IN THIS REPORT HAS BEEN COMPILED FROM THIRD PARTIES AND DOES NOT REPRESENT THE OPINION OF BANK NEGARA MALAYSIA AS TO THE CREDIT WORTHINESS OF THE SUBJECT(S).
+      THE INFORMATION IS SUPPLIED ON A CONFIDENTIAL BASIS AND SHALL NOT BE DISCLOSED TO ANY OTHER PERSON.
+    </div>
+  </div>
+</body>
+</html>
